@@ -106,7 +106,7 @@ import { hexToRgb, rgbToHex, hexToHsl, hslToHex } from 'react-beautiful-color';
 
 // Color conversions
 const rgb = hexToRgb('#ff6b9d');      // { r: 255, g: 107, b: 157 }
-const hex = rgbToHex(255, 107, 157);  // "#ff6b9d"
+const hex = rgbToHex({ r: 255, g: 107, b: 157 });  // "#ff6b9d"
 const hsl = hexToHsl('#ff6b9d');      // { h: 334, s: 100, l: 71 }
 ```
 
