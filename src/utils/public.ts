@@ -10,7 +10,7 @@ import {
   type RgbaColor,
   type RgbColor,
 } from '../types';
-import { assertUnreachable } from './internal';
+import { assertUnreachable, extractAlphaFromHex, normalizeHex, stripAlphaFromHex } from './internal';
 
 const clamp = (num: number, min: number, max: number): number => Math.min(Math.max(num, min), max);
 const round = (num: number): number => Math.round(clamp(num, 0, 255));
@@ -21,7 +21,7 @@ const round = (num: number): number => Math.round(clamp(num, 0, 255));
  * @returns RGB color object with r, g, b values (0-255)
  */
 export const hexToRgb = (hex: string): RgbColor => {
-  const h = hex.replace('#', '');
+  const h = stripAlphaFromHex(normalizeHex(hex)).slice(1);
   const bigint = parseInt(h, 16);
   return {
     r: (bigint >> 16) & 255,
@@ -133,9 +133,9 @@ export const rgbToHsv = ({ r, g, b }: RgbColor): HsvColor => {
   }
 
   return {
-    h: Math.round(h * 360),
-    s: Math.round(s * 100),
-    v: Math.round(v * 100),
+    h: h * 360,
+    s: s * 100,
+    v: v * 100,
   };
 };
 
@@ -273,8 +273,8 @@ export const hslToHsv = ({ h, s, l }: HslColor): HsvColor => {
 
   return {
     h,
-    s: Math.round(sV),
-    v: Math.round(v),
+    s: sV,
+    v,
   };
 };
 
@@ -329,7 +329,7 @@ export const formatColorString = (color: Color, format: Exclude<ColorFormat, 'hs
 function toHsva(color: ColorInput): HsvaColor {
   switch (color.type) {
     case 'hex':
-      return { ...hexToHsv(color.value), a: 1 };
+      return { ...hexToHsv(color.value), a: extractAlphaFromHex(color.value) };
     case 'rgb':
       return { ...rgbToHsv(color), a: 1 };
     case 'rgba':
@@ -337,7 +337,7 @@ function toHsva(color: ColorInput): HsvaColor {
     case 'hsl':
       return { ...hslToHsv(color), a: 1 };
     case 'hsla':
-      return { ...hslToHsv(color), a: 1 };
+      return { ...hslToHsv(color), a: color.a };
     case 'hsv':
       return { ...color, a: 1 };
     case 'hsva':
